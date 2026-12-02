@@ -64,10 +64,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const register = async (data: CadastroRequest): Promise<Result> => {
     try {
-      const profile = await cadastrarUsuario(data);
-      setUser(profile);
-      await linkVisitorOrders();
+      await cadastrarUsuario(data);
       return { ok: true };
+
     } catch (error) {
       return {
         ok: false,

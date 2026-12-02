@@ -41,7 +41,7 @@ export default function RegisterScreen() {
     const e: Partial<Form> = {};
     if (form.name.trim().length < 3) e.name = 'Informe seu nome completo';
     if (!/^\S+@\S+\.\S+$/.test(form.email)) e.email = 'E-mail inválido';
-    if (!/^(?=.*[A-Za-z])(?=.*\d).{8,}$/.test(form.password)) e.password = 'Mínimo 8 caracteres, com letras e números';
+    if (!/^(?=.*[A-Z])(?=.*[a-z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/.test(form.password)) e.password = '8 caracteres, com maiúscula, minúscula, número e símbolo';
     if (!validDate(form.birth)) e.birth = 'Data inválida (DD/MM/AAAA)';
     setErrors(e);
     if (Object.keys(e).length) return;
@@ -59,7 +59,11 @@ export default function RegisterScreen() {
       Alert.alert('Erro', res.error);
       return;
     }
-    router.replace('/home');
+    Alert.alert(
+      'Confirme seu e-mail',
+      'Enviamos um link para ativar sua conta. Abra o e-mail e depois entre no aplicativo.',
+      [{ text: 'Ir para o login', onPress: () => router.replace('/') }],
+    );
   };
 
   return (

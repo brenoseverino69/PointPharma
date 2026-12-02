@@ -1,7 +1,7 @@
 import axios, { AxiosError, InternalAxiosRequestConfig } from 'axios';
 import { limparSessao, lerSessao, salvarSessao, TokenResponse } from './session';
 
-export const API_BASE_URL = 'http://10.139.76.65:5231/api';
+export const API_BASE_URL = 'http://10.139.76.115:5231/api';
 
 const api = axios.create({
     baseURL: API_BASE_URL,
@@ -14,6 +14,8 @@ function isIdentityEndpoint(url = ''): boolean {
     return url.includes('/identity/login')
         || url.includes('/identity/register')
         || url.includes('/identity/refresh')
+        || url.includes('/identity/forgotPassword')
+        || url.includes('/identity/resetPassword')
         || url.includes('/auth/register')
         || url.includes('/auth/forgot-password')
         || url.includes('/auth/reset-password');

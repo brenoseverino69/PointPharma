@@ -22,15 +22,13 @@ interface PerfilApi {
     dataNascimento: string | null;
 }
 
-export async function cadastrarUsuario(dados: CadastroRequest): Promise<User> {
+export async function cadastrarUsuario(dados: CadastroRequest): Promise<void> {
     await api.post('/auth/register', {
         nome: dados.name,
         email: dados.email.trim(),
         senha: dados.password,
         dataNascimento: dados.birth,
     });
-
-    return entrar(dados.email, dados.password);
 }
 
 export async function entrar(email: string, password: string): Promise<User> {

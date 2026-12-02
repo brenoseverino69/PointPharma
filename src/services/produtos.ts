@@ -9,10 +9,19 @@ interface ProdutoApi {
     preco: number;
     precoAntigo?: number | null;
     quantidadeEstoque: number;
-    farmaciaId: number;
+    farmaciaId: number | null;
     farmacia?: {
         nome?: string;
     } | null;
+}
+
+export interface ProdutoRequest {
+    nome: string;
+    descricao: string;
+    categoria: string;
+    preco: number;
+    precoAntigo?: number | null;
+    quantidadeEstoque: number;
 }
 
 function escolherIcone(categoria: string): IconName {
@@ -31,7 +40,7 @@ function escolherIcone(categoria: string): IconName {
 function converterProduto(dado: ProdutoApi): Product {
     return {
         id: String(dado.id),
-        pharmacyId: String(dado.farmaciaId),
+        pharmacyId: dado.farmaciaId == null ? '' : String(dado.farmaciaId),
         pharmacyName: dado.farmacia?.nome,
         name: dado.nome,
         description: dado.descricao ?? '',
@@ -51,4 +60,29 @@ export async function listarProdutos(): Promise<Product[]> {
 export async function listarProdutosPorFarmacia(farmaciaId: number): Promise<Product[]> {
     const resposta = await api.get<ProdutoApi[]>(`/Produtos/Farmacia/${farmaciaId}`);
     return resposta.data.map(converterProduto);
+}
+
+export async function listarProdutosSemFarmacia(): Promise<Product[]> {
+    const resposta = await api.get<ProdutoApi[]>('/Produtos/sem-farmacia');
+    return resposta.data.map(converterProduto);
+}
+
+export async function criarProduto(dados: ProdutoRequest): Promise<Product> {
+    const resposta = await api.post<ProdutoApi>('/Produtos', dados);
+    return converterProduto(resposta.data);
+}
+
+export async function atualizarProduto(id: number, dados: ProdutoRequest): Promise<Product> {
+    const resposta = await api.put<ProdutoApi>(`/Produtos/${id}`, dados);
+    return converterProduto(resposta.data);
+}
+
+export async function atualizarEstoque(id: number, quantidadeEstoque: number): Promise<Product> {
+    const resposta = await api.patch<ProdutoApi>(`/Produtos/${id}/estoque`, { quantidadeEstoque });
+    return converterProduto(resposta.data);
+}
+
+export async function vincularProdutoExistente(id: number): Promise<Product> {
+    const resposta = await api.post<ProdutoApi>(`/Produtos/${id}/vincular-a-minha-farmacia`);
+    return converterProduto(resposta.data);
 }

@@ -31,8 +31,8 @@ export default function ForgotPasswordScreen() {
     setErro('');
     setEnviando(true);
     try {
-      const resposta = await api.post<{ message: string }>('/auth/forgot-password', { email: email.trim() });
-      setAviso(resposta.data.message);
+      await api.post('/identity/forgotPassword', { email: email.trim() });
+      setAviso('Se este e-mail estiver cadastrado, enviaremos um código de recuperação. Confira também a caixa de spam.');
       setEtapa('codigo');
     } catch (error) {
       setErro(mensagemErroAutenticacao(error, 'Não foi possível solicitar o código. Tente novamente.'));
@@ -42,12 +42,12 @@ export default function ForgotPasswordScreen() {
   };
 
   const redefinirSenha = async () => {
-    if (codigo.trim().length < 16) {
-      setErro('Confira o código recebido por e-mail.');
+    if (!/^\d{6}$/.test(codigo.trim())) {
+      setErro('Digite os 6 dígitos do código recebido por e-mail.');
       return;
     }
-    if (!/^(?=.*[A-Za-z])(?=.*\d).{8,}$/.test(senha)) {
-      setErro('A senha deve ter pelo menos 8 caracteres, com letras e números.');
+    if (!/^(?=.*[A-Z])(?=.*[a-z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/.test(senha)) {
+      setErro('A senha deve ter pelo menos 8 caracteres, com letras maiúsculas, minúsculas, números e símbolo.');
       return;
     }
     if (senha !== confirmacao) {
@@ -58,10 +58,10 @@ export default function ForgotPasswordScreen() {
     setErro('');
     setEnviando(true);
     try {
-      await api.post('/auth/reset-password', {
+      await api.post('/identity/resetPassword', {
         email: email.trim(),
-        codigo: codigo.trim(),
-        novaSenha: senha,
+        resetCode: codigo.trim(),
+        newPassword: senha,
       });
       Alert.alert('Senha redefinida', 'Agora você pode entrar com sua nova senha.', [
         { text: 'Ir para o login', onPress: () => router.replace('/') },
@@ -91,7 +91,7 @@ export default function ForgotPasswordScreen() {
             <Text style={styles.subtitle}>
               {etapa === 'email'
                 ? 'Enviaremos um código de uso único para o e-mail da sua conta.'
-                : `Informe o código enviado para ${email.trim()}. Ele expira em 30 minutos.`}
+                : `Informe o código de 6 dígitos enviado para ${email.trim()}. Ele expira em 10 minutos.`}
             </Text>
           </View>
 
@@ -119,10 +119,12 @@ export default function ForgotPasswordScreen() {
             <View style={styles.form}>
               {!!aviso && <Text style={styles.notice}>{aviso}</Text>}
               <Input
-                label="CÓDIGO DE RECUPERAÇÃO"
+                label="CÓDIGO DE 6 DÍGITOS"
                 value={codigo}
-                onChangeText={(value) => { setCodigo(value); setErro(''); }}
-                placeholder="Cole o código do e-mail"
+                onChangeText={(value) => { setCodigo(value.replace(/\D/g, '').slice(0, 6)); setErro(''); }}
+                placeholder="000000"
+                keyboardType="number-pad"
+                maxLength={6}
                 autoCapitalize="none"
                 autoCorrect={false}
                 error={erro}
@@ -131,7 +133,7 @@ export default function ForgotPasswordScreen() {
                 label="NOVA SENHA"
                 value={senha}
                 onChangeText={(value) => { setSenha(value); setErro(''); }}
-                placeholder="Mínimo de 8 caracteres"
+                placeholder="8 caracteres, com maiúscula, minúscula, número e símbolo"
                 secure
               />
               <Input
