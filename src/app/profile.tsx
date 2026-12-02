@@ -154,6 +154,13 @@ export default function ProfileScreen() {
               style={{ marginTop: 10 }}
             />
             <Button
+              title="Área do farmacêutico"
+              variant="cyan"
+              onPress={() => router.push('/pharmacist')}
+              disabled={saving}
+              style={{ marginTop: 12 }}
+            />
+            <Button
               title="Sair da conta"
               onPress={confirmLogout}
               disabled={saving}
